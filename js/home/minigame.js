@@ -28,9 +28,11 @@ function readGameColors() {
   return { accent, accent2: v('--accent-2') || '#a78bfa', accent3: v('--accent-3') || v('--accent-2') || '#a78bfa',
            muted: v('--text-muted') || '#888', text: v('--text') || '#eee', bg, bug: '#ff4d4d', light,
            window: light ? mixHex('#f2b544', accent, 0.25) : '#ffd27a',
-           building: light ? mixHex(bg, accent, 0.16) : mixHex(bg, '#000000', 0.45),
-           floor: light ? mixHex(bg, accent, 0.07) : mixHex(bg, '#000000', 0.55),
-           road: light ? mixHex(bg, accent, 0.13) : mixHex(bg, '#000000', 0.75) };
+           // a theme can set these itself (--game-* in themes.css)
+           sun: v('--game-sun') || v('--accent-2') || '#a78bfa', line: v('--game-line') || accent,
+           building: v('--game-wall') || (light ? mixHex(bg, accent, 0.16) : mixHex(bg, '#000000', 0.45)),
+           floor: v('--game-floor') || (light ? mixHex(bg, accent, 0.07) : mixHex(bg, '#000000', 0.55)),
+           road: v('--game-road') || (light ? mixHex(bg, accent, 0.13) : mixHex(bg, '#000000', 0.75)) };
 }
 
 /* opts: { width, height, scale, ground } — sizes in game pixels (each drawn `scale` screen px wide) */
@@ -184,7 +186,7 @@ function makeRunner3D(canvas, opts) {
     ctx.save();
     ctx.beginPath(); ctx.arc(sx, sy, r, Math.PI, 0); ctx.closePath(); ctx.clip();
     const sg = ctx.createLinearGradient(0, sy - r, 0, sy);
-    sg.addColorStop(0, c.accent2); sg.addColorStop(1, c.accent);
+    sg.addColorStop(0, c.sun); sg.addColorStop(1, c.accent);
     ctx.globalAlpha = 0.85; ctx.fillStyle = sg; ctx.fillRect(sx - r, sy - r, r * 2, r);
     ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 1;
     for (let i = 0; i < 7; i++) ctx.fillRect(sx - r, sy - 3 - i * Math.max(4, r / 7), r * 2, 1 + (6 - i) * 0.45);
@@ -196,7 +198,7 @@ function makeRunner3D(canvas, opts) {
       if (x > W) return;
       const top = Math.round(hz) - b.h;
       ctx.globalAlpha = 1; ctx.fillStyle = c.building; ctx.fillRect(x, top, b.w, b.h);
-      ctx.globalAlpha = 0.6; ctx.fillStyle = c.accent; ctx.fillRect(x, top, b.w, 1);
+      ctx.globalAlpha = 0.6; ctx.fillStyle = c.line; ctx.fillRect(x, top, b.w, 1);
       b.wins.forEach(([dx, dy, warm]) => {
         ctx.globalAlpha = c.light ? 0.55 : 0.75;
         ctx.fillStyle = warm ? c.window : c.accent3;
@@ -215,7 +217,7 @@ function makeRunner3D(canvas, opts) {
       ctx.beginPath(); ctx.moveTo(W / 2, hz); ctx.lineTo(b.x, b.y); ctx.lineTo(a.x, a.y); ctx.closePath(); ctx.fill();
     }
     // a soft glow on the floor just under the horizon
-    const [ar, ag, ab] = hexRgb(c.accent);
+    const [ar, ag, ab] = hexRgb(c.line);
     const rgba = a => `rgba(${ar},${ag},${ab},${a})`;
     const glow = ctx.createLinearGradient(0, hz, 0, hz + (H - hz) * 0.35);
     glow.addColorStop(0, rgba(c.light ? 0.16 : 0.22)); glow.addColorStop(1, rgba(0));
@@ -234,7 +236,7 @@ function makeRunner3D(canvas, opts) {
       ctx.moveTo(W / 2, hz); ctx.lineTo(p.x, p.y);
     }
     ctx.stroke();
-    ctx.strokeStyle = c.accent;
+    ctx.strokeStyle = c.line;
     for (let z = 1.5 - gridShift + 0.5; z < ZFAR; z += 1.5) {
       const py = proj(0, z, hz).y, k = (py - hz) / (H - hz);   // 0 at the horizon, 1 at the bottom
       if (k < 0.015) continue;
@@ -385,7 +387,7 @@ function makeRunner3D(canvas, opts) {
     (typeof fxAtLeast === 'function' && !fxAtLeast('low'));   // 'off': the scene stands still until you play
   function loop(ts) {
     raf = requestAnimationFrame(loop);
-    if (document.hidden) { last = ts; return; }
+    if (document.hidden || window._bgPaused) { last = ts; return; }
     let n = Math.min(4, Math.round((ts - (last || ts)) / 16.67) || 1); last = ts;
     const target = state === 'ready' ? 0 : 1;
     for (let i = 0; i < n; i++) cam += (target - cam) * 0.06;

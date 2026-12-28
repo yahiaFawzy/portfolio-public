@@ -55,7 +55,7 @@ function buildSearchIndex(data) {
   }));
   (data.skills || []).forEach(cat => (cat.items || []).filter(s => s && s.name).forEach(s => items.push({
     kind: 'skill', title: tr(s, 'name') || s.name, sub: tr(cat, 'category'), text: [s.name, cat.category].join(' '),
-    go: () => flash([...document.querySelectorAll('.skill-name')].find(el => el.textContent === (tr(s, 'name') || s.name))?.closest('.skill-line, .skill-ring-item'))
+    go: () => flash([...document.querySelectorAll('.skill-name')].find(el => el.textContent === (tr(s, 'name') || s.name)))
   })));
   (data.testimonials || []).filter(x => x && x.name && tr(x, 'quote')).forEach((x, i) => items.push({
     kind: 'testimonial', title: tr(x, 'name') || x.name, sub: tr(x, 'role'), text: tr(x, 'quote'),

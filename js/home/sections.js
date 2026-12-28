@@ -6,9 +6,10 @@
 function render(d) {
   renderMeta(d.meta);
   renderAbout(d.about, d.meta);
+  renderWins(d.cv);
   renderExperience(d.experience);
   renderProjects(d.projects);
-  renderSkills(d.skills, d.meta);
+  renderSkills(d.skills);
   renderTestimonials(d.testimonials);
   renderContact(d.contact);
   renderSectionTexts(d.meta); numberSections();
@@ -29,7 +30,7 @@ function sectionText(cfg, field) {
 function sectionTitleHTML(text) {
   const words = String(text).trim().split(/\s+/);
   const last = words.pop();
-  return `<span class="title-slash">//</span> ${words.map(esc).join(' ')}${words.length ? ' ' : ''}<span class="accent">${esc(last)}</span>`;
+  return `${words.map(esc).join(' ')}${words.length ? ' ' : ''}<span class="accent">${esc(last)}</span>`;
 }
 /* the one line under the name that says what you do; *stars* mark the highlighted words
    (no stars: the last word is highlighted). Empty in admin = the built-in line; hideTagline hides it. */
@@ -99,7 +100,7 @@ function renderMeta(meta) {
   if (!meta) return;
   const name = tr(meta, 'name') || '';
   const titles = (tr(meta, 'titles') || []).filter(Boolean);
-  document.title = titles[0] ? `${name} — ${titles[0]}` : (name || document.title);
+  document.title = titles[0] ? `${name} | ${titles[0]}` : (name || document.title);
   setText('hero-name', name);
   const heroName = document.getElementById('hero-name');
   if (heroName) {
@@ -158,7 +159,7 @@ function renderAbout(about, meta) {
       const degree = tr(e, 'degree'), school = tr(e, 'school'), period = tr(e, 'period');
       extra.push(`<div class="bio-meta-row">
         <span class="bio-meta-label">${esc(t('about.education'))}</span>
-        <span class="bio-meta-val">${esc(degree)}${degree && school ? ' — ' : ''}${esc(school)}${period ? ` <em>(${esc(period)})</em>` : ''}</span>
+        <span class="bio-meta-val">${esc(degree)}${degree && school ? ', ' : ''}${esc(school)}${period ? ` <em>(${esc(period)})</em>` : ''}</span>
       </div>`);
     }
     const langs = (about.languages || []).filter(l => l && tr(l, 'name')).map(l =>
@@ -190,6 +191,16 @@ function renderAbout(about, meta) {
   }
 }
 
+/* the CV's "Key highlights" (admin: CV editor) are the strongest facts there are, so the page shows them too */
+function renderWins(cv) {
+  const box = document.getElementById('about-wins');
+  if (!box) return;
+  const wins = ((cv && cv.highlights) || []).filter(h => h && (tr(h, 'title') || tr(h, 'text')));
+  box.hidden = !wins.length;
+  box.innerHTML = wins.length ? `<h3 class="wins-title">${esc(t('about.wins'))}</h3>
+    <ul class="wins-list">${wins.map(h => `<li class="win"><strong>${esc(tr(h, 'title'))}</strong><span>${esc(tr(h, 'text'))}</span></li>`).join('')}</ul>` : '';
+}
+
 function renderExperience(experience) {
   const section = document.getElementById('experience');
   const timeline = document.getElementById('timeline');
@@ -204,12 +215,16 @@ function renderExperience(experience) {
         <div class="tl-line"></div>
       </div>
       <div class="tl-content">
-        <div class="tl-period">
-          ${esc(tr(exp, 'period'))}
-          ${exp.current ? `<span class="tl-current">${esc(t('exp.active'))}</span>` : ''}
+        <div class="tl-head">
+          <div>
+            <h3 class="tl-role">${esc(tr(exp, 'role'))}</h3>
+            <div class="tl-company">${esc(tr(exp, 'company'))}</div>
+          </div>
+          <div class="tl-period">
+            ${exp.current ? `<span class="tl-current">${esc(t('exp.active'))}</span>` : ''}
+            ${esc(tr(exp, 'period'))}
+          </div>
         </div>
-        <h3 class="tl-role">${esc(tr(exp, 'role'))}</h3>
-        <div class="tl-company">${esc(tr(exp, 'company'))}</div>
         <p class="tl-desc">${esc(tr(exp, 'description'))}</p>
         <div class="tl-tags">
           ${(exp.tags || []).map(x => `<span class="tag">${esc(x)}</span>`).join('')}
@@ -229,20 +244,20 @@ function renderProjects(projects) {
   if (!grid || !projects) return;
   window._projects = projects;
 
-  grid.innerHTML = orderedProjects(projects).map(({ p, i }) => {
+  grid.innerHTML = orderedProjects(projects).filter(({ p }) => !p.small).map(({ p, i }) => {
     const img = safeUrl(p.image);
-    const hasVideo = !!videoEmbed(p.videoUrl);
+    const hasVideo = !!videoEmbed(p.videoUrl) || projectVideos(p).length > 0;
     const playable = !!safeUrl(p.webglUrl);
     return `
     <article class="project-card${p.featured ? ' featured' : ''}" tabindex="0" data-idx="${i}" data-category="${esc(tr(p, 'category') || '')}">
       <div class="project-thumb" style="background:${safeBg(p.gradient)}">
-        ${img ? `<img class="project-cover" src="${esc(img)}" style="${frameVars(p.imageFrame)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : ''}
+        ${img ? `<img class="project-cover" src="${esc(img)}" style="${frameVars(p.imageFrame)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : coverArt(p)}
         <div class="project-play">${playable ? '&#127918;' : hasVideo ? '&#9654;' : '&#9656;'}</div>
         ${p.featured ? `<span class="project-featured">${esc(t('proj.featured'))}</span>` : ''}
-        ${playable ? `<span class="project-playable">${esc(t('play.inBrowser'))}</span>` : ''}
-        <div class="project-genre">${esc(tr(p, 'genre'))}${p.year ? ` · ${esc(p.year)}` : ''}</div>
+        ${playable || hasVideo ? `<span class="project-playable">${esc(t(playable ? 'play.inBrowser' : 'proj.hasVideo'))}</span>` : ''}
       </div>
       <div class="project-body">
+        <div class="project-genre">${esc(tr(p, 'genre'))}${p.year ? ` · ${esc(p.year)}` : ''}</div>
         <h3 class="project-title">${esc(tr(p, 'title'))}</h3>
         <p class="project-desc">${esc(tr(p, 'description'))}</p>
         <div class="project-tags">${(p.tags || []).map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>
@@ -250,7 +265,32 @@ function renderProjects(projects) {
     </article>`;
   }).join('');
 
-  renderProjectFilters(projects);
+  renderProjectFilters(projects.filter(p => !p.small));
+  renderSmallProjects(projects);
+}
+
+/* prototypes (admin: project > Small card): a short row of small cards under the main projects */
+function renderSmallProjects(projects) {
+  const box = document.getElementById('projects-small');
+  if (!box) return;
+  const list = projects.map((p, i) => ({ p, i })).filter(({ p }) => p.small);
+  box.hidden = !list.length;
+  box.innerHTML = list.length ? `
+    <h3 class="mini-title">${esc(t('proj.small'))}</h3>
+    <div class="mini-grid">${list.map(({ p, i }) => {
+      const img = safeUrl(p.image);
+      return `
+      <article class="mini-card" tabindex="0" role="button" data-idx="${i}">
+        <div class="mini-thumb" style="background:${safeBg(p.gradient)}">
+          ${img ? `<img class="project-cover" src="${esc(img)}" style="${frameVars(p.imageFrame)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : coverArt(p)}
+          ${videoEmbed(p.videoUrl) ? '<span class="mini-play" aria-hidden="true">&#9654;</span>' : ''}
+        </div>
+        <div class="mini-body">
+          <h4>${esc(tr(p, 'title'))}${p.year ? ` <small>${esc(p.year)}</small>` : ''}</h4>
+          <p>${esc(tr(p, 'description'))}</p>
+        </div>
+      </article>`;
+    }).join('')}</div>` : '';
 }
 
 function renderProjectFilters(projects) {
@@ -279,71 +319,18 @@ function filterProjects(f) {
   });
 }
 
-function renderSkills(skills, meta) {
+/* one row per group: the group's name, then its skills (names only - no levels) */
+function renderSkills(skills) {
   const grid = document.getElementById('skills-grid');
   if (!grid || !skills) return;
-  // admin: Skills > Display - "lines" (default), "tiles" (3 per line) or "rings"
-  const style = { rings: 'rings', tiles: 'tiles' }[meta && meta.skillsStyle] || 'lines';
-  grid.classList.remove('skills-bars', 'skills-lines', 'skills-tiles', 'skills-rings');
-  if (style === 'rings') { renderSkillRings(grid, skills); return; }
-  grid.classList.add('skills-bars', 'skills-' + style);
-  const PIPS = 10;
-  // compact stat lines: name | 10-block bar | LVL (MAX at 10)
   grid.innerHTML = skills.map(cat => {
     const items = (cat.items || []).filter(it => it && it.name);
-    return `
+    return items.length ? `
     <div class="skill-category">
-      <h3 class="skill-cat-title"><span class="skill-cat-dot"></span><span class="skill-cat-name">${esc(tr(cat, 'category'))}</span><span class="skill-cat-count">${items.length}</span></h3>
-      <ul class="skill-lines">
-        ${items.map(item => {
-          const level = Math.max(0, Math.min(100, Number(item.level) || 0));
-          const filled = Math.round(level / 100 * PIPS);
-          const max = filled === PIPS;
-          const pips = Array.from({ length: PIPS }, (_, i) =>
-            `<span class="skill-pip${max ? ' max' : ''}" data-on="${i < filled ? 1 : 0}"></span>`).join('');
-          return `
-          <li class="skill-line${max ? ' max' : ''}" title="${esc(tr(item, 'name'))} - ${level}%">
-            <span class="skill-name">${esc(tr(item, 'name'))}</span>
-            <span class="skill-pips" data-filled="${filled}">${pips}</span>
-            <span class="skill-lvl">${max ? 'MAX' : `LV ${filled}`}</span>
-          </li>`;
-        }).join('')}
-      </ul>
-    </div>`;
+      <h3 class="skill-cat-title">${esc(tr(cat, 'category'))}</h3>
+      <ul class="skill-list">${items.map(it => `<li class="skill-name">${esc(tr(it, 'name'))}</li>`).join('')}</ul>
+    </div>` : '';
   }).join('');
-}
-
-/* each skill is a ring of 10 segments (like the old 10 blocks) lit up to its level, "L9" in the middle;
-   level 10 gets the third colour */
-const RING_SEGS = (() => {
-  const r = 42, gap = 7, arc = (deg) => { const a = (deg - 90) * Math.PI / 180; return [(50 + r * Math.cos(a)).toFixed(2), (50 + r * Math.sin(a)).toFixed(2)]; };
-  return Array.from({ length: 10 }, (_, i) => {
-    const [x1, y1] = arc(i * 36 + gap / 2), [x2, y2] = arc((i + 1) * 36 - gap / 2);
-    return `M${x1} ${y1}A${r} ${r} 0 0 1 ${x2} ${y2}`;
-  });
-})();
-function renderSkillRings(grid, skills) {
-  grid.classList.add('skills-rings');
-  grid.innerHTML = skills.map(cat => `
-    <div class="skill-category">
-      <h3 class="skill-cat-title"><span class="skill-cat-dot"></span><span class="skill-cat-name">${esc(tr(cat, 'category'))}</span><span class="skill-cat-count">${(cat.items || []).filter(it => it && it.name).length}</span></h3>
-      <ul class="skill-rings">
-        ${(cat.items || []).filter(it => it && it.name).map(item => {
-          const level = Math.max(0, Math.min(100, Number(item.level) || 0));
-          const lvl = Math.round(level / 10);
-          return `
-          <li class="skill-ring-item${lvl >= 10 ? ' max' : ''}" title="${esc(tr(item, 'name'))} - ${level}%">
-            <span class="skill-ring" data-on="1">
-              <svg viewBox="0 0 100 100" aria-hidden="true">${RING_SEGS.slice(lvl).map((d, i) =>
-                `<path class="sr-seg" d="${d}" data-on="0" />`).join('')}<g class="sr-lit">${RING_SEGS.slice(0, lvl).map((d, i) =>
-                `<path class="sr-seg" d="${d}" data-on="1" style="--i:${i}" />`).join('')}</g></svg>
-              <span class="sr-lvl">${lvl >= 10 ? '<b>MAX</b>' : `<small>LVL</small><b>${lvl}</b>`}</span>
-            </span>
-            <span class="skill-name">${esc(tr(item, 'name'))}</span>
-          </li>`;
-        }).join('')}
-      </ul>
-    </div>`).join('');
 }
 
 /* Testimonials ("Party Members"): hidden, with its nav link, when there are none */

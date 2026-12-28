@@ -28,11 +28,12 @@
   }
   const cs = p.caseStudy || {};
   const name = tr(meta, 'name');
-  document.title = `${tr(p, 'title')}${name ? ' — ' + name : ''}`;
+  document.title = `${tr(p, 'title')}${name ? ' | ' + name : ''}`;
 
   const { items, videoLink } = projectMedia(p);
   const hero = items[0];
   const shots = items.filter(i => i.type === 'image');
+  const videos = projectVideos(p);
 
   const facts = [
     ['case.client', tr(cs, 'client')], ['case.year', p.year], ['case.duration', tr(cs, 'duration')], ['case.team', tr(cs, 'team')]
@@ -69,8 +70,13 @@
     </header>
 
     <div class="case-media" id="case-media" style="background:${safeBg(p.gradient)}">
-      ${hero ? mediaHTML(hero) : '<div class="case-media-empty"></div>'}
+      ${hero ? mediaHTML(hero) : coverArt(p)}
+      ${videos.length && !hero ? `<button type="button" class="btn btn-primary case-vplay" data-i="0">&#9654; ${esc(t('case.watch'))}: ${esc(videos[0].label)}</button>` : ''}
     </div>
+    ${videos.length ? `<div class="case-videos">
+      <div class="case-vtabs" role="group" aria-label="${esc(t('case.videos'))}">${videos.map((v, i) => `<button type="button" class="pf-chip${hero && hero.src === v.media.src ? ' active' : ''}" data-i="${i}" aria-pressed="${!!hero && hero.src === v.media.src}">&#9654; ${esc(v.label)}</button>`).join('')}</div>
+      ${tr(p, 'videosNote') ? `<p class="case-vnote">${esc(tr(p, 'videosNote'))}</p>` : ''}
+    </div>` : ''}
 
     <div class="case-body">
       <article>
@@ -98,6 +104,23 @@
     e.preventDefault();
     document.getElementById('case-media').scrollIntoView({ behavior: 'smooth', block: 'center' });
     document.querySelector('#case-media .webgl-start')?.click();
+  });
+
+  // named videos: nothing is loaded from the video site until the visitor picks one
+  root.addEventListener('click', e => {
+    const b = e.target.closest('.case-vplay, .case-vtabs button');
+    if (!b) return;
+    const v = videos[+b.dataset.i], stage = document.getElementById('case-media');
+    if (!v) return;
+    stage.innerHTML = (v.media.site === 'linkedin' ? `<p class="case-vload">${esc(t('case.loading'))}</p>` : '') + mediaHTML(v.media);
+    stage.querySelector('iframe')?.addEventListener('load', () => stage.querySelector('.case-vload')?.remove());
+    stage.classList.toggle('is-post', v.media.site === 'linkedin');
+    stage.style.background = '';   // the drawing's colours would show around the video
+    root.querySelectorAll('.case-vtabs button').forEach((x, i) => {
+      x.classList.toggle('active', i === +b.dataset.i); x.setAttribute('aria-pressed', String(i === +b.dataset.i));
+    });
+    const r = stage.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
   // screenshot lightbox

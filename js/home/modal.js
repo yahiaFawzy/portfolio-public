@@ -3,18 +3,18 @@
    ============================================= */
 
 function setupModal() {
-  const grid = document.getElementById('projects-grid');
+  const grid = document.getElementById('projects');   // the main cards and the small ones
   const overlay = document.getElementById('modal-overlay');
   const closeBtn = document.getElementById('modal-close');
   if (!grid || !overlay) return;
 
   grid.addEventListener('click', e => {
-    const card = e.target.closest('.project-card');
+    const card = e.target.closest('.project-card, .mini-card');
     if (card) openModal(+card.dataset.idx);
   });
   grid.addEventListener('keydown', e => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
-    const card = e.target.closest('.project-card');
+    const card = e.target.closest('.project-card, .mini-card');
     if (!card) return;
     e.preventDefault();
     openModal(+card.dataset.idx);
@@ -70,6 +70,8 @@ function openModal(idx) {
   thumb.style.background = safeBg(p.gradient);
   thumb.classList.toggle('has-media', items.length > 0);
   showModalItem(items[0]);
+  thumb.classList.toggle('has-cover', !items.length);
+  if (!items.length) document.getElementById('modal-media').innerHTML = coverArt(p);
 
   const gallery = document.getElementById('modal-gallery');
   if (items.length > 1) {
@@ -99,14 +101,22 @@ function openModal(idx) {
   if (ios) links.push(`<a href="${esc(ios)}" class="btn ${cls()}" target="_blank" rel="noopener">${esc(t('proj.appStore'))}</a>`);
   if (code) links.push(`<a href="${esc(code)}" class="btn btn-ghost" target="_blank" rel="noopener">${esc(t('proj.viewCode'))}</a>`);
   if (videoLink) links.push(`<a href="${esc(videoLink)}" class="btn btn-ghost" target="_blank" rel="noopener">${esc(t('proj.watch'))}</a>`);
+  if (!videoLink && !items.length && hasCaseStudy(p) && projectVideos(p).length) links.push(`<a href="${esc(caseUrl(p))}#case-media" class="btn btn-ghost">${esc(t('proj.watch'))}</a>`);
   document.getElementById('modal-links').innerHTML = links.join('');
 
   if (!overlay.classList.contains('open')) _modalReturnFocus = document.activeElement;
   overlay.classList.add('open');
+  pauseBackground(true);
   overlay.setAttribute('aria-hidden', 'false');
   document.getElementById('modal').focus({ preventScroll: true });
   document.body.style.overflow = 'hidden';
   blip(880, 0.05);
+}
+
+/* the particles, the game scene and the CSS animations stop while a project window is open */
+function pauseBackground(on) {
+  window._bgPaused = on;
+  document.documentElement.classList.toggle('bg-paused', on);
 }
 
 function closeModal() {
@@ -114,6 +124,7 @@ function closeModal() {
   if (!overlay || !overlay.classList.contains('open')) return;
   if (document.fullscreenElement) document.exitFullscreen?.();
   overlay.classList.remove('open');
+  pauseBackground(false);
   _modalReturnFocus?.focus?.({ preventScroll: true });
   _modalReturnFocus = null;
   overlay.setAttribute('aria-hidden', 'true');

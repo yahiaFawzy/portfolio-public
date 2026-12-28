@@ -150,23 +150,6 @@ function setupTimelineReveal() {
   document.querySelectorAll('.tl-item').forEach(el => obs.observe(el));
 }
 
-function setupSkillBars() {
-  const obs = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.querySelectorAll('.skill-ring').forEach((ring, i) => setTimeout(() => ring.classList.add('on'), i * 60));
-        entry.target.querySelectorAll('.skill-pips').forEach(row => {
-          [...row.querySelectorAll('.skill-pip')].forEach((pip, i) => {
-            if (pip.dataset.on === '1') setTimeout(() => pip.classList.add('on'), i * 70);
-          });
-        });
-        obs.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.3 });
-  document.querySelectorAll('.skill-category').forEach(cat => obs.observe(cat));
-}
-
 function setupCounters() {
   const el = document.querySelector('.about-stats');
   if (!el) return;
@@ -220,7 +203,7 @@ function setupCanvasBg() {
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
   function draw() {
-    if (document.hidden) { requestAnimationFrame(draw); return; }
+    if (document.hidden || window._bgPaused) { requestAnimationFrame(draw); return; }
     ctx.clearRect(0, 0, w, h);
     const [r, g, b] = hexToRgb(color);
     for (const p of particles) {
@@ -264,24 +247,27 @@ function setupCanvasBg() {
 /* ===== CUSTOM CROSSHAIR CURSOR (can be turned off in the admin) ===== */
 function setupCursor() {
   if (!window.matchMedia('(pointer: fine)').matches) return;
-  const dot = document.getElementById('cursor-dot');
   const ring = document.getElementById('cursor-ring');
-  if (!dot || !ring) return;
+  if (!ring) return;
   document.body.classList.add('cursor-on');
 
-  let rx = 0, ry = 0, mx = 0, my = 0;
+  // the ring catches up in about a tenth of a second on any screen, and the loop stops when it gets there
+  let rx = 0, ry = 0, mx = 0, my = 0, last = 0, raf = 0;
   window.addEventListener('mousemove', e => {
     mx = e.clientX; my = e.clientY;
-    dot.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`;
     if (!document.body.classList.contains('cursor-moved')) { rx = mx; ry = my; document.body.classList.add('cursor-moved'); }
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(follow); }
   }, { passive: true });
   document.documentElement.addEventListener('mouseleave', () => document.body.classList.remove('cursor-moved'));
-  function follow() {
-    rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
-    ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
-    requestAnimationFrame(follow);
+  function follow(now) {
+    const k = 1 - Math.exp(-Math.max(8, now - last) / 30);
+    last = now;
+    rx += (mx - rx) * k; ry += (my - ry) * k;
+    const done = Math.abs(mx - rx) + Math.abs(my - ry) < 0.3;
+    if (done) { rx = mx; ry = my; }
+    ring.style.translate = `${rx.toFixed(1)}px ${ry.toFixed(1)}px`;
+    raf = done ? 0 : requestAnimationFrame(follow);
   }
-  follow();
   const hoverables = 'a, button, .project-card, input, textarea, .t-dot, .pf-chip';
   document.addEventListener('mouseover', e => { if (e.target.closest(hoverables)) ring.classList.add('hover'); });
   document.addEventListener('mouseout', e => { if (e.target.closest(hoverables)) ring.classList.remove('hover'); });

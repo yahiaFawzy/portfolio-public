@@ -15,6 +15,13 @@ function shortLink(key, v) {
   return s;
 }
 
+/* one line-icon set instead of emoji, which look different on every device */
+const CONTACT_ICONS = {
+  email: 'M3 5h18v14H3zM3 6l9 7 9-7', whatsapp: 'M4 20l1.5-4.5A8 8 0 1 1 9 19zM9 10h6M9 13h4', phone: 'M7 2h10v20H7zM11 18h2',
+  website: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18', github: 'M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16',
+  linkedin: 'M3 3h18v18H3zM8 11v6M8 7v.5M12 17v-6M12 13c0-3 5-3 5 0v4', itch: 'M3 8h18v10H3zM8 11v4M6 13h4M15 13h.5M18 13h.5', location: 'M12 21l-6-8a7 7 0 1 1 12 0zM12 8v2'
+};
+
 function renderContact(contact) {
   const el = document.getElementById('contact-links');
   if (!el || !contact) return;
@@ -22,17 +29,17 @@ function renderContact(contact) {
   window._formKey = String(contact.formKey || '').trim();
   const wa = waNumber(contact.whatsapp);
   const items = [
-    { icon: '&#9993;',   key: 'email',    val: contact.email,    href: contact.email    ? `mailto:${contact.email}` : null, copy: contact.email },
-    { icon: '&#128172;', key: 'whatsapp', val: contact.whatsapp, href: wa.length >= 8   ? `https://wa.me/${wa}` : null },
-    { icon: '&#128222;', key: 'phone',    val: contact.phone,    href: contact.phone    ? `tel:${String(contact.phone).replace(/[^\d+]/g, '')}` : null },
-    { icon: '&#127760;', key: 'website',  val: contact.website,  href: contact.website  ? withHttp(contact.website) : null },
-    { icon: '&#128187;', key: 'github',   val: contact.github,   href: contact.github   ? withHttp(contact.github) : null },
-    { icon: '&#128279;', key: 'linkedin', val: contact.linkedin, href: contact.linkedin ? withHttp(contact.linkedin) : null },
-    { icon: '&#127918;', key: 'itch',     val: contact.itch,     href: contact.itch     ? withHttp(contact.itch) : null },
-    { icon: '&#128205;', key: 'location', val: tr(contact, 'location'), href: null },
+    { key: 'email',    val: contact.email,    href: contact.email    ? `mailto:${contact.email}` : null, copy: contact.email },
+    { key: 'whatsapp', val: contact.whatsapp, href: wa.length >= 8   ? `https://wa.me/${wa}` : null },
+    { key: 'phone',    val: contact.phone,    href: contact.phone    ? `tel:${String(contact.phone).replace(/[^\d+]/g, '')}` : null },
+    { key: 'website',  val: contact.website,  href: contact.website  ? withHttp(contact.website) : null },
+    { key: 'github',   val: contact.github,   href: contact.github   ? withHttp(contact.github) : null },
+    { key: 'linkedin', val: contact.linkedin, href: contact.linkedin ? withHttp(contact.linkedin) : null },
+    { key: 'itch',     val: contact.itch,     href: contact.itch     ? withHttp(contact.itch) : null },
+    { key: 'location', val: tr(contact, 'location'), href: null },
   ].filter(i => i.val);
   el.innerHTML = items.map(i => {
-    const inner = `<span class="contact-icon">${i.icon}</span>
+    const inner = `<span class="contact-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CONTACT_ICONS[i.key]}"/></svg></span>
       <div>
         <span class="contact-link-label">${esc(t('contact.' + i.key))}</span>
         <span class="contact-link-val" dir="${i.key === 'location' ? 'auto' : 'ltr'}" title="${esc(i.val)}">${esc(['website', 'github', 'linkedin', 'itch'].includes(i.key) ? shortLink(i.key, i.val) : i.val)}</span>

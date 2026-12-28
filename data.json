@@ -7,9 +7,9 @@
       "Unity Team Lead",
       "VR / AR Specialist"
     ],
-    "subtitle": "Senior Unity Developer with 7+ years building VR, AR, multiplayer and mobile experiences in Unity.",
+    "subtitle": "Senior Unity Developer with 8+ years building VR, AR, multiplayer and mobile experiences in Unity.",
     "avatar": "assets/profile/a291e7b1-bcd4-48da-8fec-e5cfa5788f97c-copy.jpg",
-    "shareImage": "",
+    "shareImage": "assets/profile/share-card.jpg",
     "theme": "paper",
     "locales": [
       "en",
@@ -35,9 +35,7 @@
     },
     "themes": [
       "paper",
-      "synthwave",
-      "blueprint",
-      "arctic"
+      "nightpaper"
     ],
     "sections": {
       "about": {},
@@ -49,19 +47,18 @@
       "hero": {}
     },
     "hideSubtitle": true,
-    "skillsStyle": "lines",
     "footerText": "",
     "hideFooter": true,
     "hideFooterHint": true
   },
   "about": {
     "bio": [
-      "Senior Unity Developer with <strong>7+ years</strong> building <em>VR, AR, multiplayer and mobile</em> experiences in Unity, including two team-lead roles. Strong in C#, <strong>SOLID</strong>, design patterns and performance optimization.",
-      "I ship production apps to the App Store and Google Play, and I build tools that make whole teams faster &mdash; my VR lab framework cut new-lab development from 3&ndash;4 weeks to about one week (~70%) for a team of 10&ndash;15 developers."
+      "Senior Unity Developer with <strong>8+ years</strong> building <em>VR, AR, multiplayer and mobile</em> experiences in Unity, including two team-lead roles. Strong in C#, <strong>SOLID</strong>, design patterns and performance optimization.",
+      "I ship production apps to the App Store and Google Play, and I build tools that make whole teams faster. My VR lab framework cut new-lab development from 3&ndash;4 weeks to about one week (~70%) for a team of 10&ndash;15 developers."
     ],
     "stats": [
       {
-        "value": 7,
+        "value": 8,
         "label": "Years Experience"
       },
       {
@@ -71,17 +68,13 @@
       {
         "value": 2,
         "label": "Teams Led"
-      },
-      {
-        "value": 2,
-        "label": "Marriage"
       }
     ],
-    "resumeUrl": "assets/docs/yahia-fawzy.pdf",
+    "resumeUrl": "assets/docs/yahia-fawzy-cv.pdf",
     "education": {
       "school": "Benha University",
       "degree": "B.Sc. Computer Science",
-      "period": "2014 — 2018"
+      "period": "2014–2018"
     },
     "languages": [
       {
@@ -98,7 +91,7 @@
     {
       "role": "Senior Unity Developer",
       "company": "Zad Group",
-      "period": "Feb 2025 — Present",
+      "period": "Feb 2025 – Present",
       "current": true,
       "description": "One of two Unity developers on Suhba, a 3D multiplayer Quran-learning platform with live classes (App Store & Google Play). Built the core systems end to end: Photon networking, rooms and attendees, Agora live voice and video, avatar customization, session recording, in-app chat and 3D environments.",
       "tags": [
@@ -125,9 +118,9 @@
     {
       "role": "Senior Unity Developer",
       "company": "EKSON Technology",
-      "period": "Mar 2024 — Feb 2025",
+      "period": "Mar 2024 – Feb 2025",
       "current": false,
-      "description": "Developed VR chemistry, physics and biology lab apps for Meta Quest. Built a reusable VR lab framework and Unity Editor tools adopted by 10–15 developers, cutting new-lab development from 3–4 weeks to about one week (~70%).",
+      "description": "Developed VR chemistry, physics, biology and Earth science labs for Meta Quest (SCIVR). Built a reusable VR lab framework and Unity Editor tools adopted by 10–15 developers, cutting new-lab development from 3–4 weeks to about one week (~70%).",
       "tags": [
         "Unity",
         "VR",
@@ -136,7 +129,7 @@
       ],
       "cv": {
         "bullets": [
-          "Developed VR chemistry, physics and biology lab apps for Meta Quest.",
+          "**SCIVR:** VR chemistry, physics, biology and Earth science labs for Meta Quest ([Meta Quest Store](https://www.meta.com/experiences/scivr-demo/26891713550483825/)).",
           "Built a reusable VR lab framework and Unity Editor tools adopted by 10–15 developers, **cutting new-lab development time from 3–4 weeks to ~1 week (~70%).**",
           "Developed core systems for the platform and supported the team in adopting them."
         ],
@@ -146,9 +139,9 @@
     {
       "role": "Unity Team Lead",
       "company": "Genesis Creations S.A.E",
-      "period": "Oct 2023 — Jan 2024",
+      "period": "Oct 2023 – Jan 2024",
       "current": false,
-      "description": "Led a team of 4–5 Unity developers: task delegation, timelines and delivery. Implemented the game’s multiplayer with Photon (1v1 and team-vs-team), ran code reviews and approved Git merges, and built foundational systems and tools.",
+      "description": "Led a team of 4–5 Unity developers on Sinai Heroes, a mobile FPS (100K+ downloads on Google Play): task delegation, timelines and delivery. Implemented the game’s multiplayer with Photon (1v1 and team-vs-team), ran code reviews and approved Git merges, and built foundational systems and tools.",
       "tags": [
         "Unity",
         "Leadership",
@@ -157,6 +150,7 @@
       ],
       "cv": {
         "bullets": [
+          "**Sinai Heroes:** mobile FPS with 100K+ downloads on Google Play ([Google Play](https://play.google.com/store/apps/details?id=com.GenesisCreations.sinaiheroes) · [App Store](https://apps.apple.com/us/app/sinai-heroes/id6467144418)).",
           "Led a team of 4–5 Unity developers: task delegation, timelines and delivery.",
           "Implemented the game’s multiplayer with Photon, including 1v1 and team-vs-team modes.",
           "Ran code reviews and approved Git merges to keep coding standards high.",
@@ -168,9 +162,9 @@
     {
       "role": "Unity Team Lead",
       "company": "Gigaverse",
-      "period": "Jan 2023 — Sep 2023",
+      "period": "Jan 2023 – Sep 2023",
       "current": false,
-      "description": "Led a remote team of 3 developers building AR gamification and e-learning apps, and shipped Kuwaitar, an AR app on the iOS App Store, with AR Foundation and Vuforia. Joined as a part-time Senior Unity Developer before leading the team.",
+      "description": "Led a remote team of 3 developers building AR gamification and e-learning apps, and released Kuwaitar, an AR app for iOS (no longer on the App Store), with AR Foundation and Vuforia. Joined as a part-time Senior Unity Developer before leading the team.",
       "tags": [
         "Unity",
         "AR Foundation",
@@ -181,7 +175,7 @@
       "cv": {
         "bullets": [
           "Led a remote team of 3 developers building AR gamification and e-learning apps.",
-          "Shipped **Kuwaitar**, an AR app on the iOS App Store, using AR Foundation and Vuforia."
+          "Released **Kuwaitar**, an AR app for iOS (no longer on the App Store), using AR Foundation and Vuforia."
         ],
         "location": "Turkey · Remote · Joined as Senior Unity Developer (Part-time), Sep 2022 – Jan 2023"
       }
@@ -189,7 +183,7 @@
     {
       "role": "Senior Unity Developer",
       "company": "SYFT",
-      "period": "Mar 2022 — Jan 2023",
+      "period": "Mar 2022 – Jan 2023",
       "current": false,
       "description": "Built an NFT-based metaverse game in Unity for WebGL, owning systems end to end, from requirements gathering to implementation and integration.",
       "tags": [
@@ -209,7 +203,7 @@
     {
       "role": "Unity Developer",
       "company": "Bright Vision Technology",
-      "period": "Jan 2021 — Mar 2022",
+      "period": "Jan 2021 – Mar 2022",
       "current": false,
       "description": "Developed VR, AR and WebGL applications with 3D artists, backend developers and designers. Built a VR shooting-training simulator featured by Al Arabiya, and an OSHA safety-training app in VR for Oculus and HTC Vive.",
       "tags": [
@@ -230,7 +224,7 @@
     {
       "role": "Freelance Unity Developer",
       "company": "Upwork",
-      "period": "Jul 2018 — May 2021",
+      "period": "Jul 2018 – May 2021",
       "current": false,
       "description": "Top Rated freelancer with a 100% Job Success Score across 10+ client projects in AR, VR and mobile games.",
       "tags": [
@@ -287,14 +281,57 @@
       "genre": "VR / Education",
       "year": "2024",
       "featured": true,
-      "description": "VR chemistry, physics and biology labs for Meta Quest, built on a reusable lab framework and Editor tools used by the whole team.",
+      "description": "VR chemistry, physics, biology and Earth science labs for Meta Quest (SCIVR), built on a reusable lab framework and Editor tools used by the whole team.",
+      "image": "assets/projects/vr-labs.jpg",
+      "videoUrl": "assets/videos/vr-labs.mp4",
+      "videos": [
+        {
+          "label": "Highlights",
+          "url": "assets/videos/vr-labs.mp4",
+          "ar": {
+            "label": "أهم اللقطات"
+          }
+        },
+        {
+          "label": "Chemistry",
+          "url": "assets/videos/vr-chemistry.mp4",
+          "ar": {
+            "label": "كيمياء"
+          }
+        },
+        {
+          "label": "Biology",
+          "url": "assets/videos/vr-biology.mp4",
+          "ar": {
+            "label": "أحياء"
+          }
+        },
+        {
+          "label": "Physics",
+          "url": "https://www.linkedin.com/posts/stemeducation-physics-heattransfer-ugcPost-7530000944944799745-KNbY/",
+          "ar": {
+            "label": "فيزياء"
+          }
+        },
+        {
+          "label": "Earth & Space",
+          "url": "https://www.linkedin.com/posts/stemeducation-seasons-scivr-ugcPost-7453111094266671104-gekA/",
+          "ar": {
+            "label": "الأرض والفضاء"
+          }
+        }
+      ],
+      "videosNote": "Footage by SCIVR. My part: the lab framework, the Editor tools and the core systems.",
+      "ar": {
+        "videosNote": "لقطات الفيديو من SCIVR. دوري: إطار بناء المعامل، وأدوات الـ Editor، والأنظمة الأساسية."
+      },
       "tags": [
         "Unity",
         "VR",
         "Meta Quest",
         "Editor Tools"
       ],
-      "playUrl": "",
+      "playUrl": "https://www.meta.com/experiences/scivr-demo/26891713550483825/",
       "codeUrl": "",
       "gradient": "linear-gradient(135deg, #1a0a2e 0%, #6c63ff 100%)",
       "gallery": [],
@@ -323,7 +360,7 @@
       "genre": "AR / Mobile",
       "year": "2023",
       "featured": false,
-      "description": "AR app shipped on the iOS App Store, built with AR Foundation and Vuforia while leading a remote team at Gigaverse.",
+      "description": "AR app released for iOS (no longer on the App Store), built with AR Foundation and Vuforia while leading a remote team at Gigaverse.",
       "tags": [
         "Unity",
         "AR Foundation",
@@ -333,25 +370,30 @@
       "playUrl": "",
       "codeUrl": "",
       "gradient": "linear-gradient(135deg, #0a1a1a 0%, #00b4d8 100%)",
-      "gallery": []
+      "gallery": [],
+      "image": "assets/projects/kuwaitar.jpg"
     },
     {
-      "id": "pvp-multiplayer",
-      "title": "Multiplayer Game",
-      "genre": "Multiplayer / Games",
+      "id": "sinai-heroes",
+      "title": "Sinai Heroes",
+      "genre": "FPS / Multiplayer",
       "year": "2023",
       "featured": false,
-      "description": "Real-time multiplayer with Photon, with 1v1 and team-vs-team modes, built while leading a team of 4–5 Unity developers at Genesis Creations.",
+      "description": "Mobile FPS about the battles for Sinai, with 100K+ downloads on Google Play. At Genesis Creations I led 4–5 Unity developers and built its Photon multiplayer: 1v1 and team-vs-team.",
       "tags": [
         "Unity",
         "Photon",
         "Multiplayer",
         "Leadership"
       ],
-      "playUrl": "",
+      "playUrl": "https://play.google.com/store/apps/details?id=com.GenesisCreations.sinaiheroes",
+      "appStoreUrl": "https://apps.apple.com/us/app/sinai-heroes/id6467144418",
       "codeUrl": "",
       "gradient": "linear-gradient(135deg, #0a0a1a 0%, #0ea5e9 100%)",
-      "gallery": []
+      "image": "assets/projects/sinai-heroes.jpg",
+      "gallery": [
+        "assets/projects/sinai-heroes-2.jpg"
+      ]
     },
     {
       "id": "vr-shooting-sim",
@@ -386,7 +428,9 @@
       "playUrl": "",
       "codeUrl": "",
       "gradient": "linear-gradient(135deg, #1a1a0a 0%, #f59e0b 100%)",
-      "gallery": []
+      "gallery": [],
+      "image": "assets/projects/osha-vr.jpg",
+      "videoUrl": "assets/videos/osha-vr.mp4"
     },
     {
       "id": "nft-metaverse",
@@ -403,7 +447,81 @@
       "playUrl": "",
       "codeUrl": "",
       "gradient": "linear-gradient(135deg, #2a0a1e 0%, #ff2e97 100%)",
-      "gallery": []
+      "gallery": [],
+      "image": "assets/projects/nft-metaverse.jpg",
+      "videoUrl": "assets/videos/nft-metaverse.mp4"
+    },
+    {
+      "id": "epic-car",
+      "title": "Epic Car",
+      "genre": "Prototype",
+      "year": "2023",
+      "featured": false,
+      "small": true,
+      "description": "Car physics in Unity, tested on a race track, ramps and rocks.",
+      "tags": [
+        "Unity",
+        "Physics"
+      ],
+      "image": "assets/projects/epic-car.jpg",
+      "videoUrl": "https://www.youtube.com/watch?v=TfLsTBlzrzQ",
+      "playUrl": "",
+      "codeUrl": "",
+      "gradient": "linear-gradient(135deg, #1a1026 0%, #7c5cbf 100%)",
+      "gallery": [],
+      "ar": {
+        "title": "Epic Car",
+        "genre": "نموذج أولي",
+        "description": "فيزياء سيارة في Unity، مجرّبة على حلبة سباق ومنحدرات وصخور."
+      }
+    },
+    {
+      "id": "skate-game",
+      "title": "Skate Game",
+      "genre": "Prototype",
+      "year": "2023",
+      "featured": false,
+      "small": true,
+      "description": "3D skateboarding prototype on a winding desert road.",
+      "tags": [
+        "Unity",
+        "3D"
+      ],
+      "image": "assets/projects/skate-game.jpg",
+      "videoUrl": "https://www.youtube.com/watch?v=-CYRlhw0TYM",
+      "playUrl": "",
+      "codeUrl": "",
+      "gradient": "linear-gradient(135deg, #2a1206 0%, #f97316 100%)",
+      "gallery": [],
+      "ar": {
+        "title": "Skate Game",
+        "genre": "نموذج أولي",
+        "description": "نموذج لعبة تزلّج ثلاثية الأبعاد على طريق صحراوي متعرّج."
+      }
+    },
+    {
+      "id": "golf-game",
+      "title": "Golf Game",
+      "genre": "Prototype",
+      "year": "2023",
+      "featured": false,
+      "small": true,
+      "description": "3D golf prototype that draws the path of the shot.",
+      "tags": [
+        "Unity",
+        "3D"
+      ],
+      "image": "assets/projects/golf-game.jpg",
+      "videoUrl": "https://www.youtube.com/watch?v=PHLkPxYfSKg",
+      "playUrl": "",
+      "codeUrl": "",
+      "gradient": "linear-gradient(135deg, #062a1a 0%, #22c55e 100%)",
+      "gallery": [],
+      "ar": {
+        "title": "Golf Game",
+        "genre": "نموذج أولي",
+        "description": "نموذج لعبة جولف ثلاثية الأبعاد ترسم مسار الضربة."
+      }
     }
   ],
   "skills": [
@@ -411,40 +529,31 @@
       "category": "Programming",
       "items": [
         {
-          "name": "C#",
-          "level": 95
+          "name": "C#"
         },
         {
-          "name": "OOP",
-          "level": 92
+          "name": "OOP"
         },
         {
-          "name": "SOLID",
-          "level": 90
+          "name": "SOLID"
         },
         {
-          "name": "Design Patterns",
-          "level": 88
+          "name": "Design Patterns"
         },
         {
-          "name": "Data Structures & Algorithms",
-          "level": 81
+          "name": "Data Structures & Algorithms"
         },
         {
-          "name": "Zenject / VContainer",
-          "level": 82
+          "name": "Zenject / VContainer"
         },
         {
-          "name": "UniTask / async",
-          "level": 85
+          "name": "UniTask / async"
         },
         {
-          "name": "C++",
-          "level": 72
+          "name": "C++"
         },
         {
-          "name": "Java",
-          "level": 68
+          "name": "Java"
         }
       ]
     },
@@ -452,32 +561,25 @@
       "category": "Unity",
       "items": [
         {
-          "name": "Physics",
-          "level": 88
+          "name": "Physics"
         },
         {
-          "name": "Animation",
-          "level": 85
+          "name": "Animation"
         },
         {
-          "name": "UI",
-          "level": 90
+          "name": "UI"
         },
         {
-          "name": "Addressables",
-          "level": 82
+          "name": "Addressables"
         },
         {
-          "name": "Editor Tooling",
-          "level": 90
+          "name": "Editor Tooling"
         },
         {
-          "name": "Shader Graph",
-          "level": 75
+          "name": "Shader Graph"
         },
         {
-          "name": "DOTS / ECS",
-          "level": 65
+          "name": "DOTS / ECS"
         }
       ]
     },
@@ -485,20 +587,16 @@
       "category": "XR",
       "items": [
         {
-          "name": "Meta XR SDK",
-          "level": 90
+          "name": "Meta XR SDK"
         },
         {
-          "name": "XR Interaction Toolkit",
-          "level": 88
+          "name": "XR Interaction Toolkit"
         },
         {
-          "name": "AR Foundation",
-          "level": 85
+          "name": "AR Foundation"
         },
         {
-          "name": "Vuforia",
-          "level": 78
+          "name": "Vuforia"
         }
       ]
     },
@@ -506,28 +604,22 @@
       "category": "Multiplayer & Backend",
       "items": [
         {
-          "name": "Photon PUN",
-          "level": 90
+          "name": "Photon PUN"
         },
         {
-          "name": "Photon Fusion",
-          "level": 78
+          "name": "Photon Fusion"
         },
         {
-          "name": "Netcode for GameObjects",
-          "level": 72
+          "name": "Netcode for GameObjects"
         },
         {
-          "name": "Agora",
-          "level": 82
+          "name": "Agora"
         },
         {
-          "name": "Firebase",
-          "level": 75
+          "name": "Firebase"
         },
         {
-          "name": "PlayFab",
-          "level": 70
+          "name": "PlayFab"
         }
       ]
     },
@@ -535,28 +627,22 @@
       "category": "Performance & Workflow",
       "items": [
         {
-          "name": "Profiling & Optimization",
-          "level": 88
+          "name": "Profiling & Optimization"
         },
         {
-          "name": "Git",
-          "level": 92
+          "name": "Git"
         },
         {
-          "name": "CI/CD",
-          "level": 72
+          "name": "CI/CD"
         },
         {
-          "name": "Jira / ClickUp",
-          "level": 82
+          "name": "Jira / ClickUp"
         },
         {
-          "name": "Code Review",
-          "level": 90
+          "name": "Code Review"
         },
         {
-          "name": "Team Leadership",
-          "level": 88
+          "name": "Team Leadership"
         }
       ]
     }
@@ -569,7 +655,7 @@
     "github": "github.com/yahiaFawzy",
     "linkedin": "linkedin.com/in/yahia-fawzy-41b142165",
     "itch": "",
-    "location": "Cairo, Egypt — open to remote & relocation",
+    "location": "Cairo, Egypt (open to remote & relocation)",
     "formKey": "70eefc4d-1b98-4fb5-9979-228aa867ee35"
   },
   "testimonials": [],
@@ -581,7 +667,7 @@
       },
       {
         "title": "Shipped to stores",
-        "text": "Suhba (App Store & Google Play) and Kuwaitar (App Store)."
+        "text": "Suhba is live on the App Store and Google Play. Kuwaitar was released for iOS."
       },
       {
         "title": "Real-time multiplayer",
@@ -595,7 +681,7 @@
     "fields": {
       "headline": "Senior Unity Developer | XR & Multiplayer | Team Lead",
       "location": "Cairo, Egypt (open to remote & relocation)",
-      "summary": "Senior Unity Developer with 7+ years building VR, AR, multiplayer and mobile experiences in Unity, including two team-lead roles. Strong in C#, SOLID, design patterns and performance optimization; ships production apps and builds tools that make whole teams faster."
+      "summary": "Senior Unity Developer with 8+ years building VR, AR, multiplayer and mobile experiences in Unity, including two team-lead roles. Strong in C#, SOLID, design patterns and performance optimization; ships production apps and builds tools that make whole teams faster."
     }
   }
 }

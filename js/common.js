@@ -176,6 +176,7 @@ function slugId(id) { return String(id ?? '').toLowerCase().replace(/[^a-z0-9-]+
 /* "Play" link: a Google Play page says Google Play; the App Store link is its own button */
 function playLabel(url, short) {
   if (/(^|\.)play\.google\.com\//i.test(String(url).replace(/^https?:\/\//i, ''))) return t('proj.googlePlay');
+  if (/(^|\.)meta\.com\/([a-z-]+\/)?experiences\//i.test(String(url).replace(/^https?:\/\//i, ''))) return t('proj.metaQuest');
   return t(short ? 'proj.play' : 'proj.playNow');
 }
 function hasCaseStudy(p) { return !!(p && p.caseStudy && p.caseStudy.enabled && slugId(p.id)); }
@@ -188,7 +189,7 @@ function caseUrl(p) {
 }
 
 /* ===== VIDEO ===== */
-/* YouTube / Vimeo links -> privacy-friendly embeds; .mp4/.webm -> <video> */
+/* YouTube / Vimeo / LinkedIn links -> embeds; .mp4/.webm -> <video> */
 function videoEmbed(url) {
   const u = safeUrl(url);
   if (!u) return null;
@@ -196,6 +197,10 @@ function videoEmbed(url) {
   if (m) return { type: 'iframe', src: `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0` };
   m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
   if (m) return { type: 'iframe', src: `https://player.vimeo.com/video/${m[1]}` };
+  // a public LinkedIn post, shown with LinkedIn's own embed
+  m = u.match(/^https:\/\/(?:www\.)?linkedin\.com\/(?:posts|feed\/update|embed\/feed\/update)\/[^?#]*?(ugcPost|activity|share)[-:](\d{10,})/i);
+  if (m) return { type: 'iframe', site: 'linkedin', src: `https://www.linkedin.com/embed/feed/update/urn:li:${m[1]}:${m[2]}?collapsed=1` };
+  // Google Drive stays a link: its player shows a black box inside other sites when the browser blocks Google's cookies
   if (/\.(mp4|webm)($|[?#])/i.test(u)) return { type: 'video', src: u };
   return { type: 'link', src: u };
 }
@@ -209,7 +214,7 @@ function mediaHTML(item) {
       </div>
     </div>`;
   if (item.type === 'image') return `<img src="${esc(item.src)}" alt="" />`;
-  if (item.type === 'video') return `<video src="${esc(item.src)}" controls playsinline preload="metadata"></video>`;
+  if (item.type === 'video') return `<video src="${esc(item.src)}"${item.poster ? ` poster="${esc(item.poster)}"` : ''} controls playsinline preload="metadata"></video>`;
   if (item.type === 'iframe') return `<iframe src="${esc(item.src)}" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
   return '';
 }
@@ -238,11 +243,18 @@ function projectMedia(p) {
   const game = safeUrl(p.webglUrl);
   if (game) items.push({ type: 'webgl', src: game });
   const vid = videoEmbed(p.videoUrl);
+  if (vid && vid.type === 'video') vid.poster = safeUrl(p.image);   // shown until the visitor presses play
   if (vid && vid.type !== 'link') items.push(vid);
   [p.image, ...(p.gallery || [])].map(safeUrl).filter(Boolean)
     .filter((v, i, a) => a.indexOf(v) === i)
     .forEach(src => items.push({ type: 'image', src }));
   return { items, videoLink: vid && vid.type === 'link' ? vid.src : '' };
+}
+
+/* several named videos (p.videos): the ones that can be played on the page */
+function projectVideos(p) {
+  return ((p && p.videos) || []).map(v => ({ label: tr(v || {}, 'label') || t('proj.video'), media: videoEmbed(v && v.url) }))
+    .filter(v => v.media && v.media.type !== 'link');
 }
 
 /* ===== THEME ===== */
@@ -327,8 +339,8 @@ function buildThemeSwitcher(onPick) {
       <span class="t-dot-label">${esc(x.label)}</span>
     </button>`).join('');
   if (!btn || !panel) return;
-  // only one theme offered: nothing to switch, hide the button
-  if (THEMES.length < 2) { (btn.closest('.theme-switcher') || btn).hidden = true; return; }
+  // one theme: nothing to switch. One light + one dark: the Light / Dark button already does it
+  if (THEMES.length < 2 || (THEMES.length === 2 && isLightTheme(THEMES[0]) !== isLightTheme(THEMES[1]))) { (btn.closest('.theme-switcher') || btn).hidden = true; return; }
   btn.addEventListener('click', e => { e.stopPropagation(); panel.classList.toggle('open'); });
   document.addEventListener('click', () => panel.classList.remove('open'));
   panel.addEventListener('click', e => {
