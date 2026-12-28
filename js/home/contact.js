@@ -11,6 +11,8 @@ function shortLink(key, v) {
   if (key === 'github' || key === 'linkedin') {
     const parts = s.split(/[/?#]/).filter(Boolean);
     if (parts.length > 1) s = parts[parts.length - 1];
+    // LinkedIn adds a random id to the name ("yahia-fawzy-41b142165"): the link keeps it, the card doesn't show it
+    if (key === 'linkedin') s = s.replace(/-(?=[a-z]*\d)[a-z0-9]{6,}$/i, '');
   }
   return s;
 }

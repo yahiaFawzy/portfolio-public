@@ -23,7 +23,7 @@ window.PORTFOLIO_THEMES = [
   { id: 'dracula',   label: 'Dracula', title: 'Dracula',      accent: '#bd93f9', bg: '#1e1f29', swatch: ['#bd93f9', '#ff79c6', '#50fa7b'] },
   // distinct looks: light themes and non-neon palettes
   { id: 'paper',     label: 'Paper',  title: 'Paper (light)',  accent: '#d62839', bg: '#f3ede1', swatch: ['#d62839', '#1f4fd1', '#e0a100'] },
-  { id: 'nightpaper', label: 'Night Paper', title: 'Night Paper', accent: '#e5404d', bg: '#17171b', swatch: ['#e5404d', '#86a9ff', '#f4bd45'] },
+  { id: 'nightpaper', label: 'Night Paper', title: 'Night Paper', accent: '#e5404d', bg: '#1b1a18', swatch: ['#e5404d', '#86a9ff', '#f4bd45'] },
   { id: 'candy',     label: 'Candy',  title: 'Candy (light)',  accent: '#e8407f', bg: '#fff3f7', swatch: ['#e8407f', '#0f9e8e', '#e09a00'] },
   { id: 'arctic',    label: 'Arctic', title: 'Arctic (light)', accent: '#0d47a1', bg: '#eef4fa', swatch: ['#0d47a1', '#0088b8', '#6a3fd1'] },
   { id: 'blueprint', label: 'Blueprint', title: 'Blueprint',   accent: '#ffffff', bg: '#0b3a8c', swatch: ['#0b3a8c', '#ffffff', '#ffd23f'] },

@@ -347,7 +347,7 @@ body.cursor-moved .cursor-ring { opacity: 1; }
 .about-wins[hidden] { display: none; }
 .wins-title { font-family: var(--font-heading); font-size: 1.05rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent-2); margin-bottom: 14px; }
 .wins-list { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-@media (max-width: 1000px) { .wins-list { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 1150px) { .wins-list { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .wins-list { grid-template-columns: 1fr; gap: 10px; } }
 .win { background: var(--card-bg); border: 1px solid var(--border); border-top: 3px solid var(--accent-3, var(--accent)); padding: 16px 18px; }
 .win strong { display: block; font-family: var(--font-heading); font-size: 1.1rem; line-height: 1.3; margin-bottom: 6px; }
@@ -402,6 +402,11 @@ html[lang="ar"] .hero-quit { font-family: 'Cairo', sans-serif; font-size: 0.8rem
 /* email card: the Copy button sits at the end of the row, vertically centred */
 .contact-copy-wrap .contact-link { padding-inline-end: 92px; }
 .contact-copy-wrap .copy-btn { inset-inline-end: 14px; padding: 7px 14px; }
+@media (max-width: 430px) {   /* the email stays on one line on a phone */
+  .contact-copy-wrap .contact-link { gap: 10px; padding-inline: 12px 74px; }
+  .contact-copy-wrap .contact-link-val { font-size: clamp(0.72rem, 3.4vw, 0.9rem); }
+  .contact-copy-wrap .copy-btn { inset-inline-end: 10px; padding: 7px 10px; }
+}
 
 /* ===== CONTACT: form and cards share the same top and bottom edge ===== */
 .contact-grid { align-items: stretch; }
@@ -420,7 +425,7 @@ html[lang="ar"] .hero-quit { font-family: 'Cairo', sans-serif; font-size: 0.8rem
 #hero.hero-world .hero-runner { transition: opacity 0.5s ease; }
 #hero.hero-playing .hero-runner { opacity: 1; }
 #hero .hero-content { transition: opacity 0.45s ease, transform 0.45s ease, filter 0.45s ease; }
-#hero.hero-playing .hero-content { opacity: 0.12; transform: translateY(-60px) scale(0.92); filter: blur(1px); pointer-events: none; }
+#hero.hero-playing .hero-content { opacity: 0; transform: translateY(-60px) scale(0.92); filter: blur(1px); pointer-events: none; }
 #hero.hero-playing .hero-avail, #hero.hero-playing .hero-cta { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { #hero.hero-playing .hero-content { transform: none; } }
 
@@ -437,7 +442,7 @@ html[lang="ar"] .hero-quit { font-family: 'Cairo', sans-serif; font-size: 0.8rem
   #hero.hero-world > .press-start .konami-hint { display: none; }
 }
 /* light themes: a calmer idle scene so the text stays crisp */
-:is([data-theme="paper"], [data-theme="candy"], [data-theme="arctic"]) #hero.hero-world .hero-runner { opacity: 0.8; }
+:is([data-theme="paper"], [data-theme="candy"], [data-theme="arctic"]) #hero.hero-world:not(.hero-playing) .hero-runner { opacity: 0.8; }
 
 /* the title block never slides under the navbar, even on short screens */
 #hero.hero-world { padding-top: 96px; }
@@ -549,7 +554,7 @@ html[lang="ar"] .mode-btn { font-family: 'Cairo', sans-serif; letter-spacing: 0;
 @media (max-width: 900px) { .mode-btn .mode-label { display: none; } .mode-btn { padding: 6px 9px; } }
 
 /* ===== Title-screen world: higher and a bit stronger on wide screens, so it is noticed ===== */
-#hero.hero-world .hero-runner { opacity: 0.7; }
+#hero.hero-world:not(.hero-playing) .hero-runner { opacity: 0.7; }
 @media (min-width: 1100px) { }
 #hero.hero-world .hero-cta .btn-ghost { background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(3px); }
 

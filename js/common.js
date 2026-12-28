@@ -189,7 +189,7 @@ function caseUrl(p) {
 }
 
 /* ===== VIDEO ===== */
-/* YouTube / Vimeo / LinkedIn links -> embeds; .mp4/.webm -> <video> */
+/* YouTube / Vimeo / LinkedIn / Facebook links -> embeds; .mp4/.webm -> <video> */
 function videoEmbed(url) {
   const u = safeUrl(url);
   if (!u) return null;
@@ -200,6 +200,12 @@ function videoEmbed(url) {
   // a public LinkedIn post, shown with LinkedIn's own embed
   m = u.match(/^https:\/\/(?:www\.)?linkedin\.com\/(?:posts|feed\/update|embed\/feed\/update)\/[^?#]*?(ugcPost|activity|share)[-:](\d{10,})/i);
   if (m) return { type: 'iframe', site: 'linkedin', src: `https://www.linkedin.com/embed/feed/update/urn:li:${m[1]}:${m[2]}?collapsed=1` };
+  // a public Facebook page video, in Facebook's own player; 'page' keeps a normal link too, for visitors whose browser blocks Facebook
+  m = u.match(/^https:\/\/(?:www\.|m\.)?facebook\.com\/([\w.-]+)\/videos\/(?:[^/?#]+\/)?(\d{10,})/i);
+  if (m) {
+    const page = `https://www.facebook.com/${m[1]}/videos/${m[2]}/`;
+    return { type: 'iframe', site: 'facebook', page, src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(page)}&show_text=false` };
+  }
   // Google Drive stays a link: its player shows a black box inside other sites when the browser blocks Google's cookies
   if (/\.(mp4|webm)($|[?#])/i.test(u)) return { type: 'video', src: u };
   return { type: 'link', src: u };
@@ -248,7 +254,7 @@ function projectMedia(p) {
   [p.image, ...(p.gallery || [])].map(safeUrl).filter(Boolean)
     .filter((v, i, a) => a.indexOf(v) === i)
     .forEach(src => items.push({ type: 'image', src }));
-  return { items, videoLink: vid && vid.type === 'link' ? vid.src : '' };
+  return { items, videoLink: vid ? (vid.type === 'link' ? vid.src : vid.page || '') : '' };
 }
 
 /* several named videos (p.videos): the ones that can be played on the page */

@@ -24,15 +24,26 @@ function readGameColors() {
   const cs = getComputedStyle(document.documentElement);
   const v = n => cs.getPropertyValue(n).trim();
   const bg = v('--bg') || '#07070f', accent = v('--accent') || '#6c63ff';
-  const light = isLightHex(bg);
+  const light = isLightHex(bg), flat = v('--game-flat') === '1';   // flat: printed look, no neon glow
   return { accent, accent2: v('--accent-2') || '#a78bfa', accent3: v('--accent-3') || v('--accent-2') || '#a78bfa',
-           muted: v('--text-muted') || '#888', text: v('--text') || '#eee', bg, bug: '#ff4d4d', light,
+           muted: v('--text-muted') || '#888', text: v('--text') || '#eee', bg, bug: v('--game-bug') || '#ff4d4d', light,
+           card: v('--card-bg') || bg, border: v('--border') || accent, gold: light ? '#8a5a00' : '#ffd23f', bugDark: mixHex(v('--game-bug') || '#ff4d4d', '#000000', 0.45), soft: light || flat, blur: flat ? 0 : 1,
            window: light ? mixHex('#f2b544', accent, 0.25) : '#ffd27a',
            // a theme can set these itself (--game-* in themes.css)
            sun: v('--game-sun') || v('--accent-2') || '#a78bfa', line: v('--game-line') || accent,
            building: v('--game-wall') || (light ? mixHex(bg, accent, 0.16) : mixHex(bg, '#000000', 0.45)),
            floor: v('--game-floor') || (light ? mixHex(bg, accent, 0.07) : mixHex(bg, '#000000', 0.55)),
            road: v('--game-road') || (light ? mixHex(bg, accent, 0.13) : mixHex(bg, '#000000', 0.75)) };
+}
+
+/* the controls hint, split at its dots into lines no longer than `max` characters (phones) */
+function tipLines(str, max) {
+  const out = [];
+  String(str).split(' · ').forEach(part => {
+    const last = out[out.length - 1];
+    if (last !== undefined && (last + ' · ' + part).length <= max) out[out.length - 1] = last + ' · ' + part; else out.push(part);
+  });
+  return out;
 }
 
 /* opts: { width, height, scale, ground } — sizes in game pixels (each drawn `scale` screen px wide) */
@@ -55,6 +66,7 @@ function makeRunner3D(canvas, opts) {
   let raf = 0, last = 0, running = false;
   let cam = 0;                    // 0 = idle view (low horizon), 1 = play view (camera tilted down)
   let player, objs, dust, pops, speed, dist, coins, spawnIn, gridShift = 0, farShift = 0, newBest, tipFrames, frame = 0, coinPulse = 0;
+  let shake = 0, overAt = 0, mile = 0, wantJump = 0;   // crash shake, time of the crash, "another 100" flash, a jump asked for just before landing
   let stars = [], skyline = [], skylineW = 1;
   let colors = readGameColors();
 
@@ -88,7 +100,7 @@ function makeRunner3D(canvas, opts) {
     buildScenery();
   }
   function reset() {
-    player = { lane: 0, lx: 0, h: 0, vy: 0 };
+    player = { lane: 0, lx: 0, h: 0, vy: 0, squash: 0, back: 0 }; shake = mile = wantJump = 0;
     objs = []; dust = []; pops = []; coinPulse = 0; speed = L.speed; dist = 0; coins = 0; spawnIn = 8; newBest = false; tipFrames = 240;
   }
   const score = () => Math.floor(dist * 2);
@@ -99,11 +111,13 @@ function makeRunner3D(canvas, opts) {
 
   /* ---- controls ---- */
   function jump() {
+    if (state === 'over' && performance.now() - overAt < 450) return;   // a late jump must not skip the result
     if (state !== 'playing') { reset(); state = 'playing'; return; }
-    if (player.h <= 0.001) {
-      player.vy = 0.11;
-      if (typeof blip === 'function') blip(620, 0.03);
-    }
+    if (player.h <= 0.001) takeOff(); else wantJump = 9;
+  }
+  function takeOff() {
+    player.vy = 0.11; wantJump = 0;
+    if (typeof blip === 'function') blip(620, 0.03);
   }
   // down arrow / swipe down: cancel the jump and drop straight back to the road
   function drop() {
@@ -131,13 +145,19 @@ function makeRunner3D(canvas, opts) {
     frame++;
     if (tipFrames > 0) tipFrames--;
     speed = Math.min(L.max, speed + L.accel);
-    dist += speed; gridShift = (gridShift + speed) % 1.5; farShift += speed * 6;
+    const hundreds = Math.floor(score() / 100);
+    dist += speed;
+    if (Math.floor(score() / 100) > hundreds) { mile = 30; if (typeof blip === 'function') blip(880, 0.04); }
+    if (mile > 0) mile--;
+    if (wantJump > 0) wantJump--;
+    gridShift = (gridShift + speed) % 1.5; farShift += speed * 6;
     player.lx += (player.lane - player.lx) * 0.25;
     if (player.h > 0 || player.vy > 0) {
       player.h += player.vy; player.vy -= 0.0056;
       if (player.h <= 0) {
-        player.h = 0; player.vy = 0;
+        player.h = 0; player.vy = 0; player.squash = 1;
         for (let i = 0; i < 6; i++) dust.push({ lx: player.lx + (Math.random() - 0.5) * 0.4, z: PZ, hy: 0, vx: (Math.random() - 0.5) * 0.02, vy: Math.random() * 0.03, life: 18 });
+        if (wantJump > 0) takeOff();
       }
     }
     if ((spawnIn -= speed) <= 0) { spawnRow(); spawnIn = L.gap[0] + Math.random() * L.gap[1]; }
@@ -154,13 +174,27 @@ function makeRunner3D(canvas, opts) {
           sparks: Array.from({ length: 8 }, (_, i) => ({ a: i / 8 * Math.PI * 2 + Math.random() * 0.3, v: 0.9 + Math.random() * 0.6 })) });
         if (typeof blip === 'function') { blip(980, 0.03); setTimeout(() => blip(1480, 0.03), 60); }
         if (coins === 20 && typeof unlock === 'function') unlock('coin-collector', '🪙', t('game.achvCoins'));
-      } else if (o.type === 'bug' && player.h < 0.3) { gameOver(); return; }
+      } else if (o.type === 'bug' && player.h < 0.3) { o.z = Math.max(o.z, PZ + 0.3); crash(); return; }
     }
     objs = objs.filter(o => o.z > ZNEAR && !(o.done && o.type === 'coin'));
-    dust.forEach(d => { d.lx += d.vx; d.hy += d.vy; d.vy -= 0.003; d.z -= speed * 0.4; d.life--; });
-    dust = dust.filter(d => d.life > 0);
+    effects(speed * 0.4);
+  }
+  // the parts that keep moving after a crash too
+  function effects(drift) {
+    dust.forEach(d => { d.lx += d.vx; d.hy += d.vy; d.vy -= 0.003; d.z -= drift; d.life--; });
+    dust = dust.filter(d => d.life > 0 && d.z > 0.5);
     pops.forEach(p => p.life--); pops = pops.filter(p => p.life > 0);
     if (coinPulse > 0) coinPulse--;
+    player.squash *= 0.82;
+    if (shake > 0) shake--;
+    if (state === 'over') { player.back += (0.28 - player.back) * 0.16; if (player.h > 0) player.h = Math.max(0, player.h - 0.02); }
+  }
+  // the player is thrown back and loses a few pixels
+  function crash() {
+    shake = still ? 0 : 16; overAt = performance.now(); player.squash = 1.4;
+    for (let i = 0; i < 16; i++) dust.push({ lx: player.lx + (Math.random() - 0.5) * 0.3, z: PZ, hy: 0.2 + Math.random() * 0.2, vx: (Math.random() - 0.5) * 0.05,
+      vy: 0.02 + Math.random() * 0.045, life: 34, max: 34, size: 3, color: i % 3 ? 'accent' : 'accent2' });
+    gameOver();
   }
   function gameOver() {
     state = 'over';
@@ -177,7 +211,7 @@ function makeRunner3D(canvas, opts) {
     ctx.fillStyle = c.text;
     stars.forEach(s => {
       if (s.y > hz - 4) return;
-      ctx.globalAlpha = s.a; ctx.fillRect(Math.floor((((s.x - farShift * 0.04) % W) + W) % W), Math.floor(s.y), 1, 1);
+      ctx.globalAlpha = c.light ? s.a * 0.5 : s.a; ctx.fillRect(Math.floor((((s.x - farShift * 0.04) % W) + W) % W), Math.floor(s.y), 1, 1);
     });
     ctx.globalAlpha = 1;
     // striped sun: off to the side while idle, straight ahead (at the end of the road) while playing
@@ -200,7 +234,7 @@ function makeRunner3D(canvas, opts) {
       ctx.globalAlpha = 1; ctx.fillStyle = c.building; ctx.fillRect(x, top, b.w, b.h);
       ctx.globalAlpha = 0.6; ctx.fillStyle = c.line; ctx.fillRect(x, top, b.w, 1);
       b.wins.forEach(([dx, dy, warm]) => {
-        ctx.globalAlpha = c.light ? 0.55 : 0.75;
+        ctx.globalAlpha = c.soft ? 0.55 : 0.75;
         ctx.fillStyle = warm ? c.window : c.accent3;
         ctx.fillRect(x + dx, top + dy, 2, 2);
       });
@@ -220,10 +254,10 @@ function makeRunner3D(canvas, opts) {
     const [ar, ag, ab] = hexRgb(c.line);
     const rgba = a => `rgba(${ar},${ag},${ab},${a})`;
     const glow = ctx.createLinearGradient(0, hz, 0, hz + (H - hz) * 0.35);
-    glow.addColorStop(0, rgba(c.light ? 0.16 : 0.22)); glow.addColorStop(1, rgba(0));
+    glow.addColorStop(0, rgba(c.soft ? 0.16 : 0.22)); glow.addColorStop(1, rgba(0));
     ctx.globalAlpha = 1; ctx.fillStyle = glow; ctx.fillRect(0, hz, W, (H - hz) * 0.35);
     // grid, drawn on whole device pixels so it stays sharp; faint far away, bright and thicker up close
-    const base = c.light ? 0.55 : 0.8;
+    const base = c.soft ? 0.55 : 0.8;
     const crisp = v => (Math.round(v * S) + 0.5) / S;
     const fade = ctx.createLinearGradient(0, hz, 0, H);
     fade.addColorStop(0, rgba(0)); fade.addColorStop(0.18, rgba(base * 0.35)); fade.addColorStop(1, rgba(base));
@@ -247,12 +281,21 @@ function makeRunner3D(canvas, opts) {
     }
     ctx.globalAlpha = 1;
     if (e > 0.01) {   // lane lines
-      ctx.strokeStyle = c.accent2; ctx.globalAlpha = 0.8 * e; ctx.lineWidth = 1.5 / S;
-      ctx.beginPath();
-      [-1.5, -0.5, 0.5, 1.5].forEach(lx => { const p = proj(lx, 0.6, hz); ctx.moveTo(W / 2, hz); ctx.lineTo(p.x, p.y); });
-      ctx.stroke();
+      // painted strips with perspective: solid edges, moving dashes between the lanes (they show the speed)
+      const strip = (lx, half, z0, z1) => {
+        const n = proj(lx, z0, hz), f = proj(lx, z1, hz), nw = half * LANE * n.s, fw = half * LANE * f.s;
+        ctx.moveTo(n.x - nw, n.y); ctx.lineTo(n.x + nw, n.y); ctx.lineTo(f.x + fw, f.y); ctx.lineTo(f.x - fw, f.y); ctx.closePath();
+      };
+      ctx.fillStyle = c.accent2; ctx.globalAlpha = 0.9 * e;
+      ctx.beginPath(); [-1.5, 1.5].forEach(lx => strip(lx, 0.022, 0.6, 60)); ctx.fill();
+      ctx.globalAlpha = 0.6 * e; ctx.beginPath();
+      for (let z = 0.75 - gridShift; z < ZFAR; z += 1.5) {
+        if (z + 0.7 < 0.6) continue;
+        [-0.5, 0.5].forEach(lx => strip(lx, 0.014, Math.max(0.6, z), z + 0.7));
+      }
+      ctx.fill();
     }
-    ctx.globalAlpha = 1; ctx.fillStyle = c.accent2; ctx.shadowColor = c.accent2; ctx.shadowBlur = 8;
+    ctx.globalAlpha = 1; ctx.fillStyle = c.accent2; ctx.shadowColor = c.accent2; ctx.shadowBlur = 8 * c.blur;
     ctx.fillRect(0, Math.round(hz), W, 1); ctx.shadowBlur = 0;
   }
 
@@ -272,7 +315,7 @@ function makeRunner3D(canvas, opts) {
     shadow(b, 0.35);
     const u = b.w / 13;   // one "pixel" of the sprite
     ctx.fillStyle = c.bug; ctx.fillRect(b.x, b.y + u * 2, b.w, b.h - u * 3);
-    ctx.fillStyle = '#7f1d1d'; ctx.fillRect(b.x + b.w / 2 - u / 2, b.y + u * 2, u, b.h - u * 3);
+    ctx.fillStyle = c.bugDark; ctx.fillRect(b.x + b.w / 2 - u / 2, b.y + u * 2, u, b.h - u * 3);
     ctx.fillStyle = '#fff'; ctx.fillRect(b.x + u * 2, b.y + u * 4, u * 2.5, u * 2.5); ctx.fillRect(b.x + b.w - u * 4.5, b.y + u * 4, u * 2.5, u * 2.5);
     ctx.fillStyle = '#000'; ctx.fillRect(b.x + u * 3, b.y + u * 5, u * 1.3, u * 1.3); ctx.fillRect(b.x + b.w - u * 3.5, b.y + u * 5, u * 1.3, u * 1.3);
     ctx.fillStyle = c.bug;   // antennae + legs
@@ -291,10 +334,12 @@ function makeRunner3D(canvas, opts) {
     ctx.fillStyle = '#fff6c2'; ctx.fillRect(cx - rx * 0.35, cy - r * 0.55, Math.max(0.6, rx * 0.25), r * 0.9);
   }
   function drawPlayer3D(c, hz) {
-    const b = box(player.lx, PZ, player.h, 0.42, 0.42, hz);
-    shadow({ ...b, w: b.w * Math.max(0.5, 1 - player.h * 0.4) }, 0.4);
-    const u = b.w / 12;
-    ctx.shadowColor = c.accent; ctx.shadowBlur = 10;
+    const b = box(player.lx, PZ - player.back, player.h, 0.42, 0.42, hz);
+    shadow({ ...b, w: b.w * Math.max(0.5, 1 - player.h * 0.4) }, c.light ? 0.25 : 0.4);
+    const u = b.w / 12, q = player.squash * 0.16 - Math.min(0.12, player.h * 0.12);
+    ctx.save();
+    ctx.translate(b.gx, b.y + b.h); ctx.rotate(state === 'over' ? -0.16 : (player.lane - player.lx) * 0.16); ctx.scale(1 + q, 1 - q); ctx.translate(-b.gx, -b.y - b.h);
+    ctx.shadowColor = c.accent; ctx.shadowBlur = 10 * c.blur;
     ctx.fillStyle = c.accent; ctx.fillRect(b.x, b.y, b.w, b.h);
     ctx.shadowBlur = 0;
     ctx.fillStyle = c.accent2; ctx.fillRect(b.x, b.y, b.w, u * 3);          // headband
@@ -304,11 +349,12 @@ function makeRunner3D(canvas, opts) {
       ctx.fillStyle = c.accent;
       ctx.fillRect(b.x + u * (2 + f), b.y + b.h, u * 3, u * (2 - f)); ctx.fillRect(b.x + b.w - u * (5 - f), b.y + b.h, u * 3, u * (1 + f));
     }
+    ctx.restore();
   }
   // idle: the little side-view cube waiting on the horizon (the SPACE bubble points at it)
   function drawIdlePlayer(c, hz) {
     const x = Math.max(30, Math.round(W * 0.08)), y = Math.round(hz) - 18;
-    ctx.shadowColor = c.accent; ctx.shadowBlur = 10;
+    ctx.shadowColor = c.accent; ctx.shadowBlur = 10 * c.blur;
     ctx.fillStyle = c.accent; ctx.fillRect(x, y, 18, 18);
     ctx.shadowBlur = 0;
     ctx.fillStyle = c.accent2; ctx.fillRect(x, y, 18, 4);
@@ -320,7 +366,8 @@ function makeRunner3D(canvas, opts) {
 
   const font = (px, ar) => (LANG === 'ar' && ar) ? `bold ${Math.round(px * 1.35)}px Cairo, sans-serif` : `${px}px "Press Start 2P", monospace`;
   function text(str, x, y, px, color, ar = true) {
-    ctx.font = font(px, ar); ctx.fillStyle = '#000'; ctx.fillText(str, x + 1, y + 1);
+    ctx.font = font(px, ar); ctx.direction = LANG === 'ar' && ar ? 'rtl' : 'ltr';   // numbers keep their order on the Arabic page
+    if (!colors.light) { ctx.fillStyle = '#000'; ctx.fillText(str, x + 1, y + 1); }
     ctx.fillStyle = color; ctx.fillText(str, x, y);
   }
   function drawPops(hz) {
@@ -336,7 +383,7 @@ function makeRunner3D(canvas, opts) {
         ctx.fillRect(Math.round(cx + Math.cos(s.a) * d) - 1, Math.round(cy + Math.sin(s.a) * d) - 1, 2, 2);
       }
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      text('+1', cx, cy - 10 - t * 26, 9, '#ffd23f', false);
+      text('+1', cx, cy - 10 - t * 26, 9, colors.gold, false);
     }
     ctx.globalAlpha = 1; ctx.textAlign = 'left';
   }
@@ -348,6 +395,13 @@ function makeRunner3D(canvas, opts) {
   function draw() {
     const c = colors, hz = horizon();
     ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (shake > 0) ctx.translate(Math.sin(shake * 2.1) * shake * 0.3, Math.cos(shake * 2.7) * shake * 0.2);
+    drawWorld(c, hz);
+    ctx.restore();
+    if (state !== 'ready') drawHud(c);
+  }
+  function drawWorld(c, hz) {
     drawSky(c, hz);
     drawFloor(c, hz);
     if (state === 'ready' && cam < 0.5) { drawIdlePlayer(c, hz); return; }
@@ -359,26 +413,36 @@ function makeRunner3D(canvas, opts) {
       o.type === 'coin' ? drawCoin(c, o, hz) : drawBug(c, o, hz);
     }
     if (!drawn) drawPlayer3D(c, hz);
-    dust.forEach(d => { const p = proj(d.lx, d.z, hz); ctx.globalAlpha = d.life / 18; ctx.fillStyle = c.text; ctx.fillRect(p.x, p.y - d.hy * LANE * p.s, 1.5, 1.5); });
+    dust.forEach(d => { const p = proj(d.lx, d.z, hz); ctx.globalAlpha = Math.min(1, d.life / (d.max || 18)); ctx.fillStyle = c[d.color] || c.text; ctx.fillRect(p.x, p.y - d.hy * LANE * p.s, d.size || 1.5, d.size || 1.5); });
     drawPops(hz);
     ctx.globalAlpha = 1;
-    // HUD: under the navbar, left side (the Quit button is on the right)
+  }
+  // HUD: under the navbar, left side (the Quit button is on the right)
+  function drawHud(c) {
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     const hy = 52;
-    text(`${String(score()).padStart(5, '0')}  HI ${String(hi).padStart(5, '0')}`, 14, hy, 8, c.text, false);
+    const small = W < 300, now = String(score()).padStart(5, '0');
+    text(now, 14, hy, 8, mile > 0 && mile % 10 > 4 ? c.accent : c.text, false);
+    text(`HI ${String(hi).padStart(5, '0')}`, small ? 62 : 72, hy, small ? 6 : 8, c.muted, false);
     const pulse = coinPulse / 14;
     coinIcon(20, hy + 18, 5 + pulse * 2.5);
-    text(`× ${coins}`, 30 + pulse * 2, hy + 18, 8 + pulse * 3, pulse > 0 ? '#fff3b0' : '#ffd23f', false);
+    text(`× ${coins}`, 30 + pulse * 2, hy + 18, 8 + pulse * 3, pulse > 0 && !c.light ? '#fff3b0' : c.gold, false);
     ctx.textAlign = 'center';
     if (state === 'playing' && tipFrames > 0) {   // controls hint, under the score; touch screens get the swipe version
       const touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
-      text(t(touch ? 'game.tipTouch' : 'game.tip'), W / 2, hy + 44, W < 300 ? 5 : 7, c.accent3);
+      const px = small ? 6 : 7, lines = tipLines(t(touch ? 'game.tipTouch' : 'game.tip'), Math.floor((W - 16) / px));
+      ctx.globalAlpha = Math.min(1, tipFrames / 30);
+      lines.forEach((l, i) => text(l, W / 2, hy + 44 + i * (px + 7), px, c.gold));
+      ctx.globalAlpha = 1;
     }
     if (state === 'over') {
-      const y = Math.round(H * 0.3);
-      text(newBest ? `${t('game.best')} ${score()}` : t('game.over'), W / 2, y, 16, c.accent2);
-      text(`${t('game.score')} ${score()}   ·   ${t('game.coins')} ${coins}`, W / 2, y + 26, 8, c.text);
-      text(t('game.retry'), W / 2, y + 44, 8, c.accent3);
+      const y = Math.round(H * 0.3), pw = Math.min(W - 16, 260), px = small ? 6 : 8;
+      ctx.globalAlpha = 0.94; ctx.fillStyle = c.card; ctx.fillRect(Math.round(W / 2 - pw / 2), y - 22, pw, 84);
+      ctx.globalAlpha = 1; ctx.strokeStyle = c.border; ctx.lineWidth = 1; ctx.strokeRect(Math.round(W / 2 - pw / 2) + 0.5, y - 21.5, pw - 1, 83);
+      ctx.fillStyle = c.accent; ctx.fillRect(Math.round(W / 2 - pw / 2), y - 22, pw, 2);
+      text(newBest ? `${t('game.best')} ${score()}` : t('game.over'), W / 2, y, small ? 11 : 16, c.accent2);
+      text(`${t('game.score')} ${score()}   ·   ${t('game.coins')} ${coins}`, W / 2, y + 26, px, c.text);
+      text(t('game.retry'), W / 2, y + 46, px, c.gold);
     }
     ctx.textAlign = 'left';
   }
@@ -392,6 +456,7 @@ function makeRunner3D(canvas, opts) {
     const target = state === 'ready' ? 0 : 1;
     for (let i = 0; i < n; i++) cam += (target - cam) * 0.06;
     if (state === 'playing') while (n-- > 0 && state === 'playing') step();
+    else if (state === 'over') while (n-- > 0) effects(0);
     else if (!still) { farShift += 0.5 * n; gridShift = (gridShift + 0.012 * n) % 1.5; }
     draw();
   }
