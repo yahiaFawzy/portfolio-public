@@ -404,7 +404,24 @@
       "year": "2021",
       "featured": false,
       "description": "A VR shooting trainer for King Abdullah Air Defense College in Saudi Arabia. Featured by Al Arabiya.",
-      "videoUrl": "https://www.facebook.com/AlArabiya.Saudi/videos/1502884136729923/",
+      "image": "assets/projects/vr-shooting.jpg",
+      "videoUrl": "assets/videos/vr-shooting.mp4",
+      "videos": [
+        {
+          "label": "Highlights",
+          "url": "assets/videos/vr-shooting.mp4",
+          "ar": {
+            "label": "أهم اللقطات"
+          }
+        },
+        {
+          "label": "Full Al Arabiya report",
+          "url": "https://www.facebook.com/AlArabiya.Saudi/videos/1502884136729923/",
+          "ar": {
+            "label": "تقرير العربية كامل"
+          }
+        }
+      ],
       "tags": [
         "Unity",
         "VR",
@@ -413,7 +430,12 @@
       "playUrl": "",
       "codeUrl": "",
       "gradient": "linear-gradient(135deg, #2a0a0a 0%, #ef4444 100%)",
-      "gallery": []
+      "gallery": [
+        "assets/projects/vr-shooting-1.jpg",
+        "assets/projects/vr-shooting-2.jpg",
+        "assets/projects/vr-shooting-3.jpg",
+        "assets/projects/vr-shooting-4.jpg"
+      ]
     },
     {
       "id": "osha-vr",

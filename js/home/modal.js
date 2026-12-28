@@ -101,6 +101,9 @@ function openModal(idx) {
   if (ios) links.push(`<a href="${esc(ios)}" class="btn ${cls()}" target="_blank" rel="noopener">${esc(t('proj.appStore'))}</a>`);
   if (code) links.push(`<a href="${esc(code)}" class="btn btn-ghost" target="_blank" rel="noopener">${esc(t('proj.viewCode'))}</a>`);
   if (videoLink) links.push(`<a href="${esc(videoLink)}" class="btn btn-ghost" target="_blank" rel="noopener">${esc(t('proj.watch'))}</a>`);
+  /* no case study page to list the other videos on: link the ones that live on another site */
+  if (!hasCaseStudy(p)) projectVideos(p).filter(v => v.media.page && v.media.page !== videoLink).forEach(v =>
+    links.push(`<a href="${esc(v.media.page)}" class="btn btn-ghost" target="_blank" rel="noopener">${esc(v.label)}</a>`));
   if (!videoLink && !items.length && hasCaseStudy(p) && projectVideos(p).length) links.push(`<a href="${esc(caseUrl(p))}#case-media" class="btn btn-ghost">${esc(t('proj.watch'))}</a>`);
   document.getElementById('modal-links').innerHTML = links.join('');
 
