@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://yahiafawzy.github.io/portoflio-public/sitemap.xml
+Sitemap: https://yahiafawzy.github.io/portfolio-public/sitemap.xml

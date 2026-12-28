@@ -36,7 +36,7 @@ const SEARCH_GROUPS = ['project', 'experience', 'skill', 'testimonial', 'section
 function buildSearchIndex(data) {
   const items = [];
   const shown = id => { const el = document.getElementById(id); return el && !el.hidden && el.style.display !== 'none'; };
-  [['about', 'nav.about'], ['experience', 'nav.experience'], ['projects', 'nav.projects'], ['skills', 'nav.skills'],
+  [['about', 'nav.about'], ['projects', 'nav.projects'], ['experience', 'nav.experience'], ['skills', 'nav.skills'],
    ['testimonials', 'nav.testimonials'], ['contact', 'nav.contact']].forEach(([id, key]) => {
     // the menu label as shown (it may have been renamed in the admin)
     const label = document.querySelector(`.nav-links a[href="#${id}"]`)?.textContent || t(key);
@@ -55,7 +55,7 @@ function buildSearchIndex(data) {
   }));
   (data.skills || []).forEach(cat => (cat.items || []).filter(s => s && s.name).forEach(s => items.push({
     kind: 'skill', title: tr(s, 'name') || s.name, sub: tr(cat, 'category'), text: [s.name, cat.category].join(' '),
-    go: () => flash([...document.querySelectorAll('.skill-name')].find(el => el.textContent === (tr(s, 'name') || s.name))?.closest('.skill-item'))
+    go: () => flash([...document.querySelectorAll('.skill-name')].find(el => el.textContent === (tr(s, 'name') || s.name))?.closest('.skill-line, .skill-ring-item'))
   })));
   (data.testimonials || []).filter(x => x && x.name && tr(x, 'quote')).forEach((x, i) => items.push({
     kind: 'testimonial', title: tr(x, 'name') || x.name, sub: tr(x, 'role'), text: tr(x, 'quote'),

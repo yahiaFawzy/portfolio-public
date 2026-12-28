@@ -18,7 +18,7 @@ function render(d) {
    meta.sections.<id> = { nav, title, sub, ar: { nav, title, sub } }
    Empty -> the built-in text from i18n.js. In Arabic only the Arabic override is used
    (the built-in Arabic is better than showing an English custom title). */
-const SECTION_IDS = ['about', 'experience', 'projects', 'skills', 'testimonials', 'contact'];
+const SECTION_IDS = ['about', 'projects', 'experience', 'skills', 'testimonials', 'contact'];
 
 function sectionText(cfg, field) {
   if (!cfg) return '';

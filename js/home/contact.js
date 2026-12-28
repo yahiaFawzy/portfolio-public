@@ -46,6 +46,9 @@ function renderContact(contact) {
   }).join('');
 }
 
+/* a wrong address means the visitor's message can never be answered (same rule as the admin's form check) */
+function validEmail(v) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v ?? '').trim()); }
+
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; }
   catch (_) {
@@ -85,11 +88,15 @@ function setupContactForm() {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(form));
     if (!d.name || !d.email || !d.message) {
-      status.textContent = t('form.fill'); status.style.color = '#f87171'; return;
+      status.textContent = t('form.fill'); status.style.color = 'var(--error, #f87171)'; return;
+    }
+    if (!validEmail(d.email)) {
+      status.textContent = t('form.badEmail'); status.style.color = 'var(--error, #f87171)';
+      form.querySelector('[name="email"]').focus(); return;
     }
     const toEmail = window._formEmail;
     if (!toEmail) {
-      status.textContent = t('form.notConfigured'); status.style.color = '#f87171'; return;
+      status.textContent = t('form.notConfigured'); status.style.color = 'var(--error, #f87171)'; return;
     }
 
     const btn = form.querySelector('button[type="submit"]');
@@ -138,7 +145,7 @@ function setupContactForm() {
       const inactive = /activat/i.test(err && err.message || '');
       if (inactive) console.warn('Contact form: FormSubmit says the form is not activated yet - look for its email (also in Spam) and click Activate Form.');
       status.innerHTML = `${esc(t(inactive ? 'form.inactive' : 'form.failed'))} <a href="mailto:${esc(toEmail)}" style="color:var(--accent-2)" dir="ltr">${esc(toEmail)}</a>`;
-      status.style.color = '#f87171';
+      status.style.color = 'var(--error, #f87171)';
     } finally {
       if (btn) { btn.disabled = false; btn.innerHTML = orig; btn.classList.remove('sending'); }
     }

@@ -34,7 +34,19 @@ function setupModal() {
   closeBtn?.addEventListener('click', closeModal);
   overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
   window.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  overlay.addEventListener('keydown', trapModalTab);
 }
+
+/* Tab / Shift+Tab stay inside the open window instead of moving to the page behind it */
+function trapModalTab(e) {
+  if (e.key !== 'Tab') return;
+  const items = [...document.querySelectorAll('#modal :is(a[href], button, iframe, video)')].filter(el => el.getClientRects().length);
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1], cur = document.activeElement;
+  if (e.shiftKey && (cur === first || cur.id === 'modal')) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && cur === last) { e.preventDefault(); first.focus(); }
+}
+let _modalReturnFocus = null;   // what had the focus before the window opened
 
 function selectModalItem(i) {
   showModalItem((window._modalItems || [])[i]);
@@ -89,8 +101,10 @@ function openModal(idx) {
   if (videoLink) links.push(`<a href="${esc(videoLink)}" class="btn btn-ghost" target="_blank" rel="noopener">${esc(t('proj.watch'))}</a>`);
   document.getElementById('modal-links').innerHTML = links.join('');
 
+  if (!overlay.classList.contains('open')) _modalReturnFocus = document.activeElement;
   overlay.classList.add('open');
   overlay.setAttribute('aria-hidden', 'false');
+  document.getElementById('modal').focus({ preventScroll: true });
   document.body.style.overflow = 'hidden';
   blip(880, 0.05);
 }
@@ -100,6 +114,8 @@ function closeModal() {
   if (!overlay || !overlay.classList.contains('open')) return;
   if (document.fullscreenElement) document.exitFullscreen?.();
   overlay.classList.remove('open');
+  _modalReturnFocus?.focus?.({ preventScroll: true });
+  _modalReturnFocus = null;
   overlay.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
   showModalItem(null); // stops any playing video or game
