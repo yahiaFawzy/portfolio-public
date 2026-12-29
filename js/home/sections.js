@@ -132,6 +132,9 @@ function renderMeta(meta) {
   window._titles = titles.length ? titles : [''];
   // first title as real text (crawlers / pre-rendered HTML); the typewriter takes over in the browser
   setText('typed-title', titles[0] || '');
+  // as wide as the longest title from the start, so the box does not grow when the typing begins
+  const typed = document.getElementById('typed-title');
+  if (typed) Object.assign(typed.style, { display: 'inline-block', textAlign: 'start', minWidth: Math.max(0, ...titles.map(x => [...String(x)].length)) + 'ch' });
 }
 
 function renderAbout(about, meta) {

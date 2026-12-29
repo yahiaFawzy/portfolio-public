@@ -10,6 +10,7 @@
 const EARLY = readEmbeddedData();
 applyLang(pickLang(EARLY));
 applyFxLevel(EARLY);
+reserveGameSpace(EARLY);
 /* Pre-render mode (scripts/deploy.ps1 opens the page headless with ?prerender=1 and saves
    the result): render the content only - no boot screen, animations or visitor state. */
 const boot = PRERENDER ? { end() {}, returning: false } : runBoot(effectsOf(EARLY).boot);
@@ -19,6 +20,7 @@ const boot = PRERENDER ? { end() {}, returning: false } : runBoot(effectsOf(EARL
   const lang = pickLang(data);
   if (lang !== LANG) applyLang(lang);
   applyFxLevel(data);
+  reserveGameSpace(data);
   const fx = effectsOf(data);
   if (fx.boot === 'off' || (fx.boot === 'first-visit' && boot.returning)) boot.end();
   initTheme(data?.meta?.theme, data?.meta?.themes);
@@ -28,6 +30,12 @@ const boot = PRERENDER ? { end() {}, returning: false } : runBoot(effectsOf(EARL
   if (PRERENDER) { markPrerendered(); return; }
   setup(data, fx);
 })();
+
+/* the title screen leaves room for the mini game from the first paint (also in the published
+   HTML), so the name and the buttons do not move when the game loads */
+function reserveGameSpace(data) {
+  document.getElementById('hero')?.classList.toggle('hero-world', effectsOf(data).miniGame);
+}
 
 /* language switched: render the content again in place. Scroll animations have already
    played, so the new content is shown in its final state (bars filled, counters done). */

@@ -98,8 +98,6 @@ function setupActiveNav() {
 function startTypewriter() {
   const el = document.getElementById('typed-title');
   if (!el || !(window._titles || []).filter(Boolean).length) return;
-  const longest = Math.max(...window._titles.filter(Boolean).map(x => [...String(x)].length));
-  el.style.minWidth = longest + 'ch'; el.style.display = 'inline-block'; el.style.textAlign = 'start';
   let ti = 0, ci = 0, deleting = false;
   function tick() {
     // titles are re-read every step: switching language swaps them without a reload
